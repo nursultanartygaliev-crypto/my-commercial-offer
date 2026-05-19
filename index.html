@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Интеграция | Padel Academy</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons Script -->
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: '#0a0a0a',
+                        neon: '#ccff00',
+                        neonDark: '#a3cc00',
+                        glass: 'rgba(255, 255, 255, 0.03)',
+                        glassBorder: 'rgba(255, 255, 255, 0.08)'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0a0a0a;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 10;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(204, 255, 0, 0.3);
+            box-shadow: 0 0 30px rgba(204, 255, 0, 0.05);
+            transform: translateY(-5px);
+        }
+
+        .text-gradient {
+            background: linear-gradient(to right, #ffffff, #888888);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .text-neon-gradient {
+            background: linear-gradient(to right, #ccff00, #4ade80);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn-neon {
+            background: #ccff00;
+            color: #000;
+            font-weight: 700;
+            transition: all 0.3s;
+            box-shadow: 0 0 15px rgba(204, 255, 0, 0.4);
+            position: relative;
+            z-index: 50;
+            pointer-events: auto;
+            cursor: pointer;
+            display: inline-flex;
+        }
+
+        .btn-neon:hover {
+            background: #a3cc00;
+            box-shadow: 0 0 30px rgba(204, 255, 0, 0.6);
+            transform: scale(1.05);
+        }
+
+        .icon-glow {
+            filter: drop-shadow(0 0 8px rgba(204, 255, 0, 0.5));
+        }
+
+        /* Subtle grid background */
+        .bg-grid {
+            background-image: 
+                linear-gradient(to right, rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        .slide-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 100px 0;
+            position: relative;
+        }
+
+        /* Language Switcher */
+        .lang-switch {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 9999px;
+            padding: 4px;
+            display: inline-flex;
+            gap: 4px;
+            position: relative;
+            z-index: 1000;
+            pointer-events: auto;
+        }
+        .lang-btn {
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: rgba(255, 255, 255, 0.5);
+            pointer-events: auto;
+            border: none;
+            outline: none;
+        }
+        .lang-btn.active {
+            background: #ccff00;
+            color: #000;
+            box-shadow: 0 0 15px rgba(204, 255, 0, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-grid antialiased selection:bg-neon selection:text-black relative">
+
+    <!-- Header / Lang Switcher -->
+    <header class="fixed top-0 left-0 w-full z-[100] py-6 px-8 flex justify-between items-center backdrop-blur-md bg-black/40 border-b border-white/5 pointer-events-auto">
+        <div class="flex items-center gap-2 text-neon font-display font-black text-xl tracking-wider">
+            <i class="ph-bold ph-tennis-ball text-2xl icon-glow"></i> PADEL<span class="text-white">AI</span>
+        </div>
+        <div class="lang-switch">
+            <button type="button" onclick="window.switchLang('ru')" id="btn-ru" class="lang-btn active">RU</button>
+            <button type="button" onclick="window.switchLang('en')" id="btn-en" class="lang-btn">EN</button>
+        </div>
+    </header>
+
+    <!-- Navigation Dots (Simple) -->
+    <div class="fixed right-6 top-1/2 transform -translate-y-1/2 flex flex-col gap-4 z-[90] hidden lg:flex">
+        <a href="#slide1" class="w-2 h-2 rounded-full bg-white/20 hover:bg-neon transition-colors"></a>
+        <a href="#slide2" class="w-2 h-2 rounded-full bg-white/20 hover:bg-neon transition-colors"></a>
+        <a href="#slide3" class="w-2 h-2 rounded-full bg-white/20 hover:bg-neon transition-colors"></a>
+        <a href="#slide6" class="w-2 h-2 rounded-full bg-white/20 hover:bg-neon transition-colors"></a>
+        <a href="#slide7" class="w-2 h-2 rounded-full bg-white/20 hover:bg-neon transition-colors"></a>
+    </div>
+
+    <!-- Слайд 1: Обложка -->
+    <section id="slide1" class="slide-section relative overflow-hidden">
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-neon/5 rounded-full blur-[120px] pointer-events-none"></div>
+        
+        <div class="max-w-7xl mx-auto px-6 relative z-10 w-full text-center pointer-events-auto">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-neon/30 bg-neon/10 text-neon text-sm font-semibold mb-8 uppercase tracking-widest" data-i18n="badge_proposal">
+                <i class="ph ph-sparkle"></i> Коммерческое предложение
+            </div>
+            <h1 class="text-5xl md:text-7xl lg:text-8xl font-display font-black leading-tight mb-6">
+                <span data-i18n="hero_title">AI-Интеграция для</span> <br/>
+                <span class="text-neon-gradient">Padel Academy</span>
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-400 max-w-3xl mx-auto mb-12 font-light" data-i18n="hero_sub">
+                Автономная экосистема: от привлечения игроков до управления турнирами. <span class="text-white font-medium">24/7.</span>
+            </p>
+            <a href="#slide2" class="inline-flex items-center gap-2 text-neon hover:text-white transition-colors text-lg font-medium cursor-pointer relative z-20">
+                <span data-i18n="learn_more">Узнать больше</span> <i class="ph ph-arrow-down"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- Слайд 2: Философия -->
+    <section id="slide2" class="slide-section border-t border-white/5 relative z-10 pointer-events-auto">
+        <div class="max-w-7xl mx-auto px-6 w-full">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div>
+                    <h2 class="text-sm text-neon font-bold tracking-widest uppercase mb-4" data-i18n="phil_tag">Философия</h2>
+                    <h3 class="text-4xl md:text-5xl font-display font-bold mb-8 leading-tight" data-i18n="phil_title">Зачем здесь ИИ?</h3>
+                    <p class="text-xl text-gray-300 leading-relaxed mb-6" data-i18n="phil_p1">
+                        Padel — это не просто спорт, это комьюнити и сервис. Ваша академия не должна терять клиентов из-за пропущенных сообщений, а корты не должны простаивать.
+                    </p>
+                    <p class="text-xl text-gray-300 leading-relaxed" data-i18n="phil_p2">
+                        Мы внедряем ИИ-агентов, которые заберут <span class="text-white font-bold">90% рутины</span>, увеличат LTV игроков и сделают вашу академию самым технологичным клубом на Бали.
+                    </p>
+                </div>
+                <div class="glass-card p-10 rounded-3xl relative overflow-hidden">
+                    <div class="absolute -right-20 -top-20 w-64 h-64 bg-neon/10 rounded-full blur-[60px] pointer-events-none"></div>
+                    <div class="flex flex-col gap-6 relative z-10">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-neon/10 flex items-center justify-center shrink-0">
+                                <i class="ph ph-clock text-neon text-2xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xl font-bold mb-1" data-i18n="card1_title">Никаких пауз</h4>
+                                <p class="text-gray-400" data-i18n="card1_sub">Сервис работает без выходных, обедов и сна.</p>
+                            </div>
+                        </div>
+                        <div class="w-full h-[1px] bg-white/5"></div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-neon/10 flex items-center justify-center shrink-0">
+                                <i class="ph ph-users text-neon text-2xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xl font-bold mb-1" data-i18n="card2_title">Фокус на комьюнити</h4>
+                                <p class="text-gray-400" data-i18n="card2_sub">Администраторы занимаются людьми, а не рутиной в CRM.</p>
+                            </div>
+                        </div>
+                        <div class="w-full h-[1px] bg-white/5"></div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-neon/10 flex items-center justify-center shrink-0">
+                                <i class="ph ph-trend-up text-neon text-2xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xl font-bold mb-1" data-i18n="card3_title">Увеличение LTV</h4>
+                                <p class="text-gray-400" data-i18n="card3_sub">Автоматический мэтчинг и допродажи пустых слотов.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Слайды 3-5: Модули (Grid) -->
+    <section id="slide3" class="py-32 border-t border-white/5 relative z-10 pointer-events-auto">
+        <div class="max-w-7xl mx-auto px-6 w-full">
+            <div class="text-center mb-20">
+                <h2 class="text-sm text-neon font-bold tracking-widest uppercase mb-4" data-i18n="mod_tag">Архитектура Решения</h2>
+                <h3 class="text-4xl md:text-5xl font-display font-bold" data-i18n="mod_title">3 Модуля Экосистемы</h3>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Модуль 1 -->
+                <div class="glass-card rounded-3xl p-8 flex flex-col h-full">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-neon/20 to-transparent flex items-center justify-center mb-8 border border-neon/20">
+                        <i class="ph ph-robot text-neon text-3xl icon-glow"></i>
+                    </div>
+                    <div class="inline-block px-3 py-1 bg-white/5 rounded-full text-xs text-gray-400 mb-4 w-fit" data-i18n="mod1_chip">Модуль 1</div>
+                    <h4 class="text-2xl font-display font-bold mb-4">Inbound AI<br/><span class="text-gray-400 text-xl font-normal" data-i18n="mod1_sub">Умный Консьерж</span></h4>
+                    <div class="flex-grow">
+                        <p class="text-gray-300 mb-6 text-sm leading-relaxed" data-i18n="mod1_desc">Мгновенно обрабатывает все входящие заявки в Direct/WhatsApp. Отвечает на вопросы человечным языком, записывает на корты, подбирает преподавателей под уровень игрока, принимает оплату.</p>
+                        <div class="bg-neon/5 border border-neon/10 rounded-xl p-4 mb-6">
+                            <span class="block text-neon font-bold mb-1" data-i18n="val_lbl">Ценность:</span>
+                            <span class="text-sm text-white" data-i18n="mod1_val">0 потерянных лидов, идеальный сервис 24/7.</span>
+                        </div>
+                    </div>
+                    <div class="pt-6 border-t border-white/10 mt-auto">
+                        <span class="text-xs text-gray-500 uppercase block mb-1" data-i18n="inv_lbl">Инвестиции:</span>
+                        <span class="text-xl font-bold">$1,500 — $2,500</span>
+                    </div>
+                </div>
+
+                <!-- Модуль 2 -->
+                <div class="glass-card rounded-3xl p-8 flex flex-col h-full relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-neon pointer-events-none"></div>
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-neon/20 to-transparent flex items-center justify-center mb-8 border border-neon/20">
+                        <i class="ph ph-crosshair text-neon text-3xl icon-glow"></i>
+                    </div>
+                    <div class="inline-block px-3 py-1 bg-white/5 rounded-full text-xs text-gray-400 mb-4 w-fit" data-i18n="mod2_chip">Модуль 2</div>
+                    <h4 class="text-2xl font-display font-bold mb-4">Outbound AI<br/><span class="text-gray-400 text-xl font-normal" data-i18n="mod2_sub">ИИ-Хантер</span></h4>
+                    <div class="flex-grow">
+                        <p class="text-gray-300 mb-6 text-sm leading-relaxed" data-i18n="mod2_desc">Парсит целевую аудиторию (экспаты, бизнесмены) в локальных Telegram/WhatsApp чатах. Инициирует экологичные диалоги, приглашает в комьюнити, зовет на матчи и ивенты.</p>
+                        <div class="bg-neon/5 border border-neon/10 rounded-xl p-4 mb-6">
+                            <span class="block text-neon font-bold mb-1" data-i18n="val_lbl">Ценность:</span>
+                            <span class="text-sm text-white" data-i18n="mod2_val">Непрерывный поток новых игроков без затрат на таргет.</span>
+                        </div>
+                    </div>
+                    <div class="pt-6 border-t border-white/10 mt-auto">
+                        <span class="text-xs text-gray-500 uppercase block mb-1" data-i18n="inv_lbl">Инвестиции:</span>
+                        <span class="text-xl font-bold">$2,000 — $3,500</span>
+                    </div>
+                </div>
+
+                <!-- Модуль 3 -->
+                <div class="glass-card rounded-3xl p-8 flex flex-col h-full">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-neon/20 to-transparent flex items-center justify-center mb-8 border border-neon/20">
+                        <i class="ph ph-share-network text-neon text-3xl icon-glow"></i>
+                    </div>
+                    <div class="inline-block px-3 py-1 bg-white/5 rounded-full text-xs text-gray-400 mb-4 w-fit" data-i18n="mod3_chip">Модуль 3</div>
+                    <h4 class="text-2xl font-display font-bold mb-4">AI-Координатор<br/><span class="text-gray-400 text-xl font-normal" data-i18n="mod3_sub">Комьюнити & SMM</span></h4>
+                    <div class="flex-grow space-y-4">
+                        <div class="text-sm"><span class="text-white font-bold" data-i18n="mod3_d1_h">Управление:</span> <span class="text-gray-400" data-i18n="mod3_d1">Мэтчинг игроков, таблицы, уведомления.</span></div>
+                        <div class="text-sm"><span class="text-white font-bold" data-i18n="mod3_d2_h">Upsell:</span> <span class="text-gray-400" data-i18n="mod3_d2">Оповещения базы об освободившемся корте/тренере (нет простоям).</span></div>
+                        <div class="text-sm"><span class="text-white font-bold" data-i18n="mod3_d3_h">Контент:</span> <span class="text-gray-400" data-i18n="mod3_d3">Авто-постинг хайлайтов в соцсети по расписанию.</span></div>
+                    </div>
+                    <div class="pt-6 border-t border-white/10 mt-auto">
+                        <span class="text-xs text-gray-500 uppercase block mb-1" data-i18n="inv_lbl">Инвестиции:</span>
+                        <span class="text-xl font-bold">$2,500 — $4,500</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Слайд 6: The Big Idea -->
+    <section id="slide6" class="slide-section border-t border-white/5 relative z-10 pointer-events-auto">
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent to-neon/5 pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto px-6 w-full relative z-10">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="order-2 lg:order-1 rounded-3xl overflow-hidden border border-white/10 shadow-[0_0_50px_rgba(204,255,0,0.15)] relative group">
+                    <div class="absolute inset-0 bg-neon/20 mix-blend-overlay opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
+                    <img src="image.png" alt="Золотая Ракетка" class="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-700">
+                </div>
+                <div class="order-1 lg:order-2">
+                    <div class="inline-flex items-center gap-2 text-neon mb-6">
+                        <i class="ph-fill ph-trophy text-2xl icon-glow"></i>
+                        <span class="font-bold tracking-widest uppercase text-sm" data-i18n="big_tag">The Big Idea</span>
+                    </div>
+                    <h3 class="text-4xl md:text-6xl font-display font-black mb-8" data-i18n="big_title">Турнир <br/><span class="text-neon-gradient">«Золотая Ракетка»</span></h3>
+                    
+                    <p class="text-xl text-gray-300 mb-8" data-i18n="big_p">Мы предлагаем создать легенду вашей академии — переходящий кубок «Золотая Ракетка».</p>
+                    
+                    <div class="space-y-6">
+                        <div class="glass-card p-6 rounded-2xl border-l-4 border-l-neon">
+                            <h4 class="font-bold text-white mb-2" data-i18n="con_h">Концепт</h4>
+                            <p class="text-gray-400 text-sm" data-i18n="con_sub">Эксклюзивная позолоченная ракетка хранится на светящемся стенде прямо в академии.</p>
+                        </div>
+                        <div class="glass-card p-6 rounded-2xl">
+                            <h4 class="font-bold text-white mb-2" data-i18n="mech_h">Механика & PR</h4>
+                            <p class="text-gray-400 text-sm leading-relaxed" data-i18n="mech_sub">
+                                Под ней — экран или табличка с именем текущего чемпиона. Ракетка передается победителю турниров. 
+                                Люди будут приходить тренироваться и биться только ради того, чтобы их имя было на этом стенде. 
+                                <span class="text-neon">Это мощнейший PR-инструмент и повод для вирального контента.</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Слайд 7: Форматы сотрудничества -->
+    <section id="slide7" class="slide-section border-t border-white/5 relative z-10 pointer-events-auto">
+        <div class="max-w-7xl mx-auto px-6 w-full">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-5xl font-display font-bold mb-6" data-i18n="price_title">Условия и Цены</h2>
+                <p class="text-gray-400 max-w-xl mx-auto text-lg" data-i18n="price_sub">Выбирайте прозрачный формат, который подходит вашей бизнес-модели. Никаких скрытых платежей.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                <!-- Вариант А -->
+                <div class="glass-card p-10 rounded-3xl flex flex-col">
+                    <div class="flex justify-between items-start mb-6">
+                        <div>
+                            <h3 class="text-2xl font-bold mb-2" data-i18n="optA">Вариант А</h3>
+                            <div class="text-neon font-display font-bold text-xl">Build & Transfer</div>
+                        </div>
+                        <div class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center">
+                            <i class="ph ph-rocket-launch text-2xl"></i>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 mb-8 leading-relaxed" data-i18n="optA_desc">
+                        Разработка и передача. Мы создаем всю архитектуру, настраиваем агентов, передаем вам все права и доступы. Обучаем вашу команду управлению.
+                    </p>
+                    <div class="mt-auto pt-6 border-t border-white/10">
+                        <div class="text-sm text-gray-500 mb-1" data-i18n="inv_lbl">Инвестиции:</div>
+                        <div class="text-3xl font-black text-white">$6,000 — $10,500</div>
+                        <div class="text-xs text-gray-500 mt-2" data-i18n="optA_note">* зависит от количества выбранных модулей</div>
+                    </div>
+                </div>
+
+                <!-- Вариант Б -->
+                <div class="glass-card p-10 rounded-3xl flex flex-col relative overflow-hidden border-neon/30 shadow-[0_0_30px_rgba(204,255,0,0.05)]">
+                    <div class="absolute top-0 right-0 bg-neon text-black text-xs font-bold px-4 py-1 rounded-bl-xl pointer-events-none" data-i18n="rec_badge">РЕКОМЕНДУЕМ</div>
+                    <div class="flex justify-between items-start mb-6">
+                        <div>
+                            <h3 class="text-2xl font-bold mb-2" data-i18n="optB">Вариант Б</h3>
+                            <div class="text-neon font-display font-bold text-xl" data-i18n="optB_sub">Технологический Партнер</div>
+                        </div>
+                        <div class="w-12 h-12 rounded-full bg-neon/10 flex items-center justify-center">
+                            <i class="ph ph-handshake text-neon text-2xl icon-glow"></i>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 mb-8 leading-relaxed" data-i18n="optB_desc">
+                        Мы разрабатываем систему с дисконтом и остаемся в команде как ваши <b>Chief AI Officers</b>. Поддержка серверов, дообучение ботов, координация цифры берем на себя.
+                    </p>
+                    <div class="mt-auto pt-6 border-t border-white/10">
+                        <div class="text-sm text-gray-500 mb-1" data-i18n="setup_lbl">Setup (Разработка):</div>
+                        <div class="text-3xl font-black text-white mb-4">$4,000 — $7,000</div>
+                        <div class="text-sm text-gray-500 mb-1" data-i18n="ret_lbl">Управление (Retainer):</div>
+                        <div class="text-xl font-bold text-neon">$1,000 — $1,500 <span class="text-sm text-gray-500 font-normal" data-i18n="per_m">/ мес</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Почему это сработает -->
+            <div class="mt-20 max-w-5xl mx-auto glass-card p-8 rounded-3xl bg-white/[0.01]">
+                <h4 class="text-xl font-bold mb-6 text-center text-white" data-i18n="why_h">Почему это сработает на 100%</h4>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div>
+                        <div class="text-neon font-bold mb-2" data-i18n="why1_h">01. Закрытие боли</div>
+                        <p class="text-sm text-gray-400" data-i18n="why1_p">Корты не пустуют, ИИ не ошибается с расписанием в отличие от человека на ресепшене.</p>
+                    </div>
+                    <div>
+                        <div class="text-neon font-bold mb-2" data-i18n="why2_h">02. Маркетинг, а не код</div>
+                        <p class="text-sm text-gray-400" data-i18n="why2_p">Идея с «Золотой ракеткой» доказывает: мы мыслим как партнеры и развиваем бренд.</p>
+                    </div>
+                    <div>
+                        <div class="text-neon font-bold mb-2" data-i18n="why3_h">03. Прозрачный выбор</div>
+                        <p class="text-sm text-gray-400" data-i18n="why3_p">Мы не навязываем абонентскую плату. Выбор формата сотрудничества всегда за вами.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Слайд 8: CTA -->
+    <section class="py-32 border-t border-white/5 relative overflow-hidden z-20 pointer-events-auto">
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-neon/10 via-[#0a0a0a] to-[#0a0a0a] pointer-events-none"></div>
+        <div class="max-w-4xl mx-auto px-6 text-center relative z-30 pointer-events-auto">
+            <h2 class="text-5xl md:text-7xl font-display font-black mb-8"><span data-i18n="cta_title">Готовы стать академией</span> <span class="text-neon">№1</span>?</h2>
+            <p class="text-xl text-gray-400 mb-12" data-i18n="cta_sub">Давайте обсудим детали интеграции ИИ в ваш бизнес на коротком 30-минутном зуме.</p>
+            <div class="inline-block relative z-50">
+                <a href="https://cal.com/nursultan-ar-3ttxtm/45min" id="cta-button" target="_blank" class="btn-neon px-10 py-5 rounded-full text-lg uppercase tracking-wider inline-flex items-center gap-3 relative z-50 cursor-pointer pointer-events-auto">
+                    <span data-i18n="cta_btn">Забронировать созвон</span> <i class="ph-bold ph-arrow-right"></i>
+                </a>
+            </div>
+            
+            <div class="mt-16 pt-8 border-t border-white/10 text-gray-500 text-sm">
+                Ai-SULTAN Agency &copy; 2026. Premium Tech Solutions.
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const translations = {
+            ru: {
+                badge_proposal: '<i class="ph ph-sparkle"></i> Коммерческое предложение',
+                hero_title: 'AI-Интеграция для',
+                hero_sub: 'Автономная экосистема: от привлечения игроков до управления турнирами. <span class="text-white font-medium">24/7.</span>',
+                learn_more: 'Узнать больше',
+                phil_tag: 'Философия',
+                phil_title: 'Зачем здесь ИИ?',
+                phil_p1: 'Padel — это не просто спорт, это комьюнити и сервис. Ваша академия не должна терять клиентов из-за пропущенных сообщений, а корты не должны простаивать.',
+                phil_p2: 'Мы внедряем ИИ-агентов, которые заберут <span class="text-white font-bold">90% рутины</span>, увеличат LTV игроков и сделают вашу академию самым технологичным клубом на Бали.',
+                card1_title: 'Никаких пауз',
+                card1_sub: 'Сервис работает без выходных, обедов и сна.',
+                card2_title: 'Фокус на комьюнити',
+                card2_sub: 'Администраторы занимаются людьми, а не рутиной в CRM.',
+                card3_title: 'Увеличение LTV',
+                card3_sub: 'Автоматический мэтчинг и допродажи пустых слотов.',
+                mod_tag: 'Архитектура Решения',
+                mod_title: '3 Модуля Экосистемы',
+                mod1_chip: 'Модуль 1',
+                mod1_sub: 'Умный Консьерж',
+                mod1_desc: 'Мгновенно обрабатывает все входящие заявки в Direct/WhatsApp. Отвечает на вопросы человечным языком, записывает на корты, подбирает преподавателей под уровень игрока, принимает оплату.',
+                val_lbl: 'Ценность:',
+                mod1_val: '0 потерянных лидов, идеальный сервис 24/7.',
+                inv_lbl: 'Инвестиции:',
+                mod2_chip: 'Модуль 2',
+                mod2_sub: 'ИИ-Хантер',
+                mod2_desc: 'Парсит целевую аудиторию (экспаты, бизнесмены) в локальных Telegram/WhatsApp чатах. Инициирует экологичные диалоги, приглашает в комьюнити, зовет на матчи и ивенты.',
+                mod2_val: 'Непрерывный поток новых игроков без затрат на таргет.',
+                mod3_chip: 'Модуль 3',
+                mod3_sub: 'Комьюнити & SMM',
+                mod3_d1_h: 'Управление:',
+                mod3_d1: 'Мэтчинг игроков, таблицы, уведомления.',
+                mod3_d2_h: 'Upsell:',
+                mod3_d2: 'Оповещения базы об освободившемся корте/тренере (нет простоям).',
+                mod3_d3_h: 'Контент:',
+                mod3_d3: 'Авто-постинг хайлайтов в соцсети по расписанию.',
+                big_tag: 'The Big Idea',
+                big_title: 'Турнир <br/><span class="text-neon-gradient">«Золотая Ракетка»</span>',
+                big_p: 'Мы предлагаем создать легенду вашей академии — переходящий кубок «Золотая Ракетка».',
+                con_h: 'Концепт',
+                con_sub: 'Эксклюзивная позолоченная ракетка хранится на светящемся стенде прямо в академии.',
+                mech_h: 'Механика & PR',
+                mech_sub: 'Под ней — экран или табличка с именем текущего чемпиона. Ракетка передается победителю турниров. Люди будут приходить тренироваться и биться только ради того, чтобы их имя было на этом стенде. <span class="text-neon">Это мощнейший PR-инструмент и повод для вирального контента.</span>',
+                price_title: 'Условия и Цены',
+                price_sub: 'Выбирайте прозрачный формат, который подходит вашей бизнес-модели. Никаких скрытых платежей.',
+                optA: 'Вариант А',
+                optA_desc: 'Разработка и передача. Мы создаем всю архитектуру, настраиваем агентов, передаем вам все права и доступы. Обучаем вашу команду управлению.',
+                optA_note: '* зависит от количества выбранных модулей',
+                rec_badge: 'РЕКОМЕНДУЕМ',
+                optB: 'Вариант Б',
+                optB_sub: 'Технологический Партнер',
+                optB_desc: 'Мы разрабатываем систему с дисконтом и остаемся в команде как ваши <b>Chief AI Officers</b>. Поддержка серверов, дообучение ботов, координация цифры берем на себя.',
+                setup_lbl: 'Setup (Разработка):',
+                ret_lbl: 'Управление (Retainer):',
+                per_m: '/ мес',
+                why_h: 'Почему это сработает на 100%',
+                why1_h: '01. Закрытие боли',
+                why1_p: 'Корты не пустуют, ИИ не ошибается с расписанием в отличие от человека на ресепшене.',
+                why2_h: '02. Маркетинг, а не код',
+                why2_p: 'Идея с «Золотой ракеткой» доказывает: мы мыслим как партнеры и развиваем бренд.',
+                why3_h: '03. Прозрачный выбор',
+                why3_p: 'Мы не навязываем абонентскую плату. Выбор формата сотрудничества всегда за вами.',
+                cta_title: 'Готовы стать академией',
+                cta_sub: 'Давайте обсудим детали интеграции ИИ в ваш бизнес на коротком 30-минутном зуме.',
+                cta_btn: 'Забронировать созвон'
+            },
+            en: {
+                badge_proposal: '<i class="ph ph-sparkle"></i> Commercial Proposal',
+                hero_title: 'AI-Integration for',
+                hero_sub: 'Autonomous ecosystem: from player acquisition to tournament management. <span class="text-white font-medium">24/7.</span>',
+                learn_more: 'Learn more',
+                phil_tag: 'Philosophy',
+                phil_title: 'Why AI?',
+                phil_p1: 'Padel is not just a sport; it is a community and a premium service. Your academy shouldn\'t lose clients due to unanswered messages, and courts shouldn\'t stand empty.',
+                phil_p2: 'We implement AI agents that take over <span class="text-white font-bold">90% of routine tasks</span>, increase player LTV, and turn your academy into the most technologically advanced club in Bali.',
+                card1_title: 'Zero Downtime',
+                card1_sub: 'The service operates 24/7/365 without breaks, lunches, or sleep.',
+                card2_title: 'Community Focus',
+                card2_sub: 'Administrators focus on building relationships with people, not CRM routine.',
+                card3_title: 'LTV Growth',
+                card3_sub: 'Automated player matching and instant upsells for empty court slots.',
+                mod_tag: 'Solution Architecture',
+                mod_title: '3 Ecosystem Modules',
+                mod1_chip: 'Module 1',
+                mod1_sub: 'Smart Concierge',
+                mod1_desc: 'Instantly processes all incoming inquiries in Direct/WhatsApp. Answers questions in natural human language, books courts, matches coaches to player skill levels, and accepts payments.',
+                val_lbl: 'Value:',
+                mod1_val: '0 lost leads, flawless 24/7 service.',
+                inv_lbl: 'Investment:',
+                mod2_chip: 'Module 2',
+                mod2_sub: 'AI Hunter',
+                mod2_desc: 'Scrapes your target audience (expats, entrepreneurs) in local Telegram/WhatsApp chats. Initiates friendly, natural conversations, invites them to join your community, and books welcome matches.',
+                mod2_val: 'Continuous stream of new players without expensive ad budgets.',
+                mod3_chip: 'Module 3',
+                mod3_sub: 'Community & SMM',
+                mod3_d1_h: 'Management:',
+                mod3_d1: 'Player matching, tournament brackets, automated reminders.',
+                mod3_d2_h: 'Upsell:',
+                mod3_d2: 'Instant database broadcast when a court/coach becomes available (zero idle courts).',
+                mod3_d3_h: 'Content:',
+                mod3_d3: 'Automated scheduled posting of pre-cut game highlights to social media.',
+                big_tag: 'The Big Idea',
+                big_title: '«Golden Racket» <br/><span class="text-neon-gradient">Tournament</span>',
+                big_p: 'We propose creating a legend for your academy — the perpetual «Golden Racket» trophy.',
+                con_h: 'Concept',
+                con_sub: 'An exclusive gold-plated racket displayed on a glowing neon stand inside the academy.',
+                mech_h: 'Mechanics & PR',
+                mech_sub: 'Underneath is a display showing the reigning champion\'s name. The racket is passed to tournament winners. Players will book courts and train just to get their name on this stand. <span class="text-neon">It is a powerful viral PR engine.</span>',
+                price_title: 'Conditions & Pricing',
+                price_sub: 'Choose a transparent format tailored to your business model. No hidden fees.',
+                optA: 'Option A',
+                optA_desc: 'Build & Transfer. We develop the entire architecture, configure AI agents, and hand over all ownership and access to you. We train your team to manage the system.',
+                optA_note: '* depends on the number of selected modules',
+                rec_badge: 'RECOMMENDED',
+                optB: 'Option B',
+                optB_sub: 'Technology Partner',
+                optB_desc: 'We build the system with a discount and stay on your team as your <b>Chief AI Officers</b>. We handle server maintenance, continuous model training, and full digital coordination.',
+                setup_lbl: 'Setup (Development):',
+                ret_lbl: 'Management (Retainer):',
+                per_m: '/ month',
+                why_h: 'Why This Works 100%',
+                why1_h: '01. Pain Point Solved',
+                why1_p: 'Courts never sit empty, and AI never makes scheduling mistakes unlike human receptionists.',
+                why2_h: '02. Marketing over Code',
+                why2_p: 'The «Golden Racket» concept proves we think like growth partners, building your brand equity.',
+                why3_h: '03. Transparent Choice',
+                why3_p: 'No forced monthly retainers. You have complete freedom to choose the partnership model.',
+                cta_title: 'Ready to become academy',
+                cta_sub: 'Let\'s discuss the details of AI integration into your business on a short 30-minute Zoom call.',
+                cta_btn: 'Book a Zoom Call'
+            }
+        };
+
+        const ctaLinks = {
+            ru: 'https://cal.com/nursultan-ar-3ttxtm/45min',
+            en: 'https://cal.com/nursultan-ar-3ttxtm/business-meeting-duration-45-min'
+        };
+
+        window.switchLang = function(lang) {
+            console.log("Switching language to:", lang);
+            document.documentElement.lang = lang;
+            
+            // Update active button state
+            const btnRu = document.getElementById('btn-ru');
+            const btnEn = document.getElementById('btn-en');
+            if (btnRu) btnRu.classList.toggle('active', lang === 'ru');
+            if (btnEn) btnEn.classList.toggle('active', lang === 'en');
+            
+            // Update texts
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang] && translations[lang][key]) {
+                    el.innerHTML = translations[lang][key];
+                }
+            });
+
+            // Update CTA button link
+            const ctaBtn = document.getElementById('cta-button');
+            if (ctaBtn && ctaLinks[lang]) {
+                ctaBtn.href = ctaLinks[lang];
+            }
+        };
+
+        // Initialize default
+        window.switchLang('ru');
+    </script>
+</body>
+</html>
